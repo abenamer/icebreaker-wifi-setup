@@ -59,6 +59,7 @@ Make sure your device is in config mode (long-press the button).
 > 📋 View current WiFi configuration
   ➕ Add/edit a network
   🧪 Test a network connection
+  🔄 Reboot device
   💾 Save and exit
   ❌ Exit without saving
 ```

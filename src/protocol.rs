@@ -3,6 +3,7 @@
 //! These UUIDs and structures must match the ESP32 firmware implementation.
 
 use anyhow::{anyhow, Result};
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 // =============================================================================
@@ -10,33 +11,92 @@ use uuid::Uuid;
 // =============================================================================
 
 /// WiFi Configuration Service UUID
-/// Format: Custom 128-bit UUID for Icebreaker
-pub const WIFI_CONFIG_SERVICE_UUID: Uuid =
-    Uuid::from_u128(0x12345678_1234_5678_1234_567812345678);
+pub const WIFI_CONFIG_SERVICE_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000000);
 
 /// PIN Authentication Characteristic (Write)
 /// Client writes 4-digit PIN to authenticate
-pub const CHAR_PIN_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_567812345679);
+pub const CHAR_PIN_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000001);
 
 /// Authentication Status Characteristic (Read/Notify)
 /// Returns current auth state
-pub const CHAR_AUTH_STATUS_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_56781234567a);
+pub const CHAR_AUTH_STATUS_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000002);
 
-/// Network Slots Characteristic (Read/Write)
-/// Contains all 5 network slot configurations
-pub const CHAR_NETWORK_SLOTS_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_56781234567b);
+/// Network Count Characteristic (Read)
+/// Number of configured networks (0-5)
+pub const CHAR_NETWORK_COUNT_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000003);
 
-/// Test Connection Characteristic (Write)
-/// Write slot index to trigger connection test
-pub const CHAR_TEST_CONNECTION_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_56781234567c);
+/// Active Slot Characteristic (Read/Write)
+/// Selects the current slot (0-4) for subsequent operations
+pub const CHAR_ACTIVE_SLOT_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000004);
+
+/// SSID Characteristic (Read/Write)
+/// SSID of the Active Slot. Max 32 bytes.
+pub const CHAR_SSID_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000005);
+
+/// Password Characteristic (Write)
+/// Password of the Active Slot. Max 64 bytes. Write-only.
+pub const CHAR_PASSWORD_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000006);
+
+/// Slot Status Characteristic (Read)
+/// Status of Active Slot
+pub const CHAR_SLOT_STATUS_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000007);
+
+/// Test Command Characteristic (Write)
+/// Write 1 to test the Active Slot
+pub const CHAR_TEST_COMMAND_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000008);
 
 /// Test Result Characteristic (Read/Notify)
-/// Returns result of last connection test
-pub const CHAR_TEST_RESULT_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_56781234567d);
+/// Returns result of last connection test (JSON)
+pub const CHAR_TEST_RESULT_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000009);
 
-/// Save Characteristic (Write)
-/// Write 0x01 to persist config and reconnect
-pub const CHAR_SAVE_UUID: Uuid = Uuid::from_u128(0x12345678_1234_5678_1234_56781234567e);
+/// Clear Command Characteristic (Write)
+/// Write 1 to clear the Active Slot
+pub const CHAR_CLEAR_COMMAND_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000a);
+
+/// Save Command Characteristic (Write)
+/// Write 1 to persist config and reconnect
+pub const CHAR_SAVE_COMMAND_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000b);
+
+/// Config Status Characteristic (Read/Notify)
+/// Global config state
+pub const CHAR_CONFIG_STATUS_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000c);
+
+/// Enroll URL Characteristic (Read)
+/// Admin enrollment URL to open in browser
+pub const CHAR_ENROLL_URL_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000d);
+
+/// Confirm Enrollment Characteristic (Write)
+/// Write the server-issued Enrollment Confirmation Token
+pub const CHAR_CONFIRM_ENROLLMENT_UUID: Uuid =
+    Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000e);
+
+/// Enrollment Result Characteristic (Read/Notify)
+/// Result of last confirmation attempt
+pub const CHAR_ENROLLMENT_RESULT_UUID: Uuid =
+    Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_50000000000f);
+
+/// Enrollment Reboot OK Characteristic (Write)
+/// Tool-controlled gate: write 1 after EnrollmentResult::Success to allow device reboot.
+pub const CHAR_ENROLLMENT_REBOOT_OK_UUID: Uuid =
+    Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000010);
+
+/// Enrollment Info Characteristic (Read)
+/// Read-only enrollment summary for admins (does NOT expose raw keys).
+pub const CHAR_ENROLLMENT_INFO_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000011);
+
+/// Enrollment Reset Characteristic (Write)
+/// Write 1 to wipe server keys and force re-enrollment (admin action).
+pub const CHAR_ENROLLMENT_RESET_UUID: Uuid =
+    Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000012);
+
+/// Quiet Mode Characteristic (Read/Write)
+/// 0 = off, 1 = on
+pub const CHAR_QUIET_MODE_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000013);
+
+/// Wipe Settings Characteristic (Write)
+/// Write 1 to wipe user settings stored under the `icebreaker` NVS namespace.
+/// Device will reboot after wipe.
+pub const CHAR_WIPE_SETTINGS_UUID: Uuid = Uuid::from_u128(0x00d0d6f4_5f40_4e4c_8b83_500000000014);
 
 // =============================================================================
 // Protocol Structures
@@ -62,169 +122,186 @@ impl AuthStatus {
         }
 
         Ok(match data[0] {
-            0x00 => Self::Unauthenticated,
-            0x01 => Self::Authenticated,
-            0x02 => Self::WrongPin {
+            0 => Self::Unauthenticated,
+            1 => Self::Authenticated,
+            2 => Self::WrongPin {
                 remaining_attempts: data.get(1).copied().unwrap_or(0),
             },
-            0x03 => Self::Locked,
+            3 => Self::Locked,
             other => return Err(anyhow!("Unknown auth status: {}", other)),
         })
     }
 }
 
-/// A single network configuration slot
-#[derive(Debug, Clone, Default)]
-pub struct NetworkSlot {
-    /// Slot index (0-4)
-    pub index: u8,
-    /// Whether this slot is configured
-    pub configured: bool,
-    /// Network SSID (max 32 bytes)
-    pub ssid: String,
-    /// Network password (max 64 bytes, empty for open networks)
-    pub password: String,
-    /// Priority (1 = highest, 5 = lowest)
-    pub priority: u8,
-    /// Whether this is a mobile hotspot (special handling)
-    pub is_hotspot: bool,
+/// Status of a network slot
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SlotStatus {
+    Empty = 0,
+    Configured = 1,
+    Verified = 2,
+    Active = 3,
 }
 
-impl NetworkSlot {
-    /// Maximum SSID length
-    pub const MAX_SSID_LEN: usize = 32;
-    /// Maximum password length
-    pub const MAX_PASSWORD_LEN: usize = 64;
-    /// Number of slots
-    pub const SLOT_COUNT: usize = 5;
-
-    /// Parse all slots from BLE characteristic data
-    pub fn parse_all(data: &[u8]) -> Result<Vec<Self>> {
-        // Format per slot: [configured:1][ssid_len:1][ssid:32][pass_len:1][pass:64][priority:1][is_hotspot:1]
-        // Total per slot: 100 bytes
-        const SLOT_SIZE: usize = 100;
-
-        let mut slots = Vec::with_capacity(Self::SLOT_COUNT);
-
-        for i in 0..Self::SLOT_COUNT {
-            let offset = i * SLOT_SIZE;
-            if offset + SLOT_SIZE > data.len() {
-                // Remaining slots are unconfigured
-                slots.push(NetworkSlot {
-                    index: i as u8,
-                    configured: false,
-                    ..Default::default()
-                });
-                continue;
-            }
-
-            let chunk = &data[offset..offset + SLOT_SIZE];
-            let configured = chunk[0] != 0;
-
-            if !configured {
-                slots.push(NetworkSlot {
-                    index: i as u8,
-                    configured: false,
-                    ..Default::default()
-                });
-                continue;
-            }
-
-            let ssid_len = chunk[1] as usize;
-            let ssid = String::from_utf8_lossy(&chunk[2..2 + ssid_len.min(32)]).to_string();
-
-            let pass_len = chunk[34] as usize;
-            let password = String::from_utf8_lossy(&chunk[35..35 + pass_len.min(64)]).to_string();
-
-            let priority = chunk[99];
-            let is_hotspot = chunk[99] != 0; // Reusing last byte for demo
-
-            slots.push(NetworkSlot {
-                index: i as u8,
-                configured,
-                ssid,
-                password,
-                priority,
-                is_hotspot,
-            });
+impl SlotStatus {
+    pub fn from_u8(value: u8) -> Result<Self> {
+        match value {
+            0 => Ok(Self::Empty),
+            1 => Ok(Self::Configured),
+            2 => Ok(Self::Verified),
+            3 => Ok(Self::Active),
+            other => Err(anyhow!("Unknown slot status: {}", other)),
         }
-
-        Ok(slots)
-    }
-
-    /// Serialize all slots to BLE characteristic data
-    pub fn serialize_all(slots: &[NetworkSlot]) -> Vec<u8> {
-        const SLOT_SIZE: usize = 100;
-        let mut data = vec![0u8; Self::SLOT_COUNT * SLOT_SIZE];
-
-        for slot in slots {
-            if slot.index as usize >= Self::SLOT_COUNT {
-                continue;
-            }
-
-            let offset = slot.index as usize * SLOT_SIZE;
-            data[offset] = if slot.configured { 1 } else { 0 };
-
-            if slot.configured {
-                let ssid_bytes = slot.ssid.as_bytes();
-                let ssid_len = ssid_bytes.len().min(32);
-                data[offset + 1] = ssid_len as u8;
-                data[offset + 2..offset + 2 + ssid_len].copy_from_slice(&ssid_bytes[..ssid_len]);
-
-                let pass_bytes = slot.password.as_bytes();
-                let pass_len = pass_bytes.len().min(64);
-                data[offset + 34] = pass_len as u8;
-                data[offset + 35..offset + 35 + pass_len].copy_from_slice(&pass_bytes[..pass_len]);
-
-                data[offset + 99] = slot.priority;
-            }
-        }
-
-        data
     }
 }
 
-/// Result of a WiFi connection test
-#[derive(Debug, Clone)]
-pub enum TestResult {
-    /// Test is still in progress
-    InProgress,
-    /// Successfully connected and verified backend
-    Success {
-        /// Signal strength (RSSI)
-        rssi: i8,
-        /// Round-trip time to backend in ms
-        latency_ms: u16,
-    },
-    /// Failed to connect to WiFi
-    WifiConnectFailed,
-    /// Connected to WiFi but couldn't reach backend
-    BackendUnreachable,
-    /// Backend response signature invalid (possible captive portal)
-    SignatureInvalid,
+/// Status code for test results
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[repr(u8)]
+pub enum TestStatusCode {
+    Pending = 0,
+    Success = 1,
+    WiFiFailed = 2,
+    NoIP = 3,
+    DNSFailed = 4,
+    HttpError = 5,
+    // 6 was SignatureInvalid, now unused
+    Timeout = 7,
+}
+
+impl From<u16> for TestStatusCode {
+    fn from(value: u16) -> Self {
+        match value {
+            1 => Self::Success,
+            2 => Self::WiFiFailed,
+            3 => Self::NoIP,
+            4 => Self::DNSFailed,
+            5 => Self::HttpError,
+            7 => Self::Timeout,
+            _ => Self::Pending,
+        }
+    }
+}
+
+/// Result of a connection test
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct TestResult {
+    /// Status code
+    #[serde(rename = "s")]
+    pub status: TestStatusCode,
+    /// HTTP Status Code (0 if not applicable)
+    #[serde(rename = "h", default)]
+    pub http_status: u16,
+    /// RSSI in dBm
+    #[serde(rename = "r")]
+    pub rssi: i32,
+    /// Latency in ms
+    #[serde(rename = "l")]
+    pub latency: u32,
+    /// IP Address
+    #[serde(rename = "i")]
+    pub ip: String,
 }
 
 impl TestResult {
-    /// Parse from BLE characteristic data
-    /// Returns None if test is still in progress
+    /// Parse from BLE characteristic data (JSON)
+    /// Returns None if test is still in progress (empty or status=0)
     pub fn from_bytes(data: &[u8]) -> Result<Option<Self>> {
         if data.is_empty() {
-            return Err(anyhow!("Empty test result"));
+            return Ok(None);
         }
 
-        Ok(match data[0] {
-            0x00 => None, // In progress
-            0x01 => Some(Self::Success {
-                rssi: data.get(1).map(|&b| b as i8).unwrap_or(0),
-                latency_ms: u16::from_le_bytes([
-                    data.get(2).copied().unwrap_or(0),
-                    data.get(3).copied().unwrap_or(0),
-                ]),
-            }),
-            0x02 => Some(Self::WifiConnectFailed),
-            0x03 => Some(Self::BackendUnreachable),
-            0x04 => Some(Self::SignatureInvalid),
-            other => return Err(anyhow!("Unknown test result: {}", other)),
-        })
+        // Try to parse JSON
+        if let Ok(s) = std::str::from_utf8(data) {
+            match serde_json::from_str::<TestResult>(s) {
+                Ok(res) => {
+                    if res.status == TestStatusCode::Pending {
+                        return Ok(None);
+                    } else {
+                        return Ok(Some(res));
+                    }
+                }
+                Err(_) => {
+                    // JSON failed, try fallback to raw bytes below
+                }
+            }
+        }
+
+        // Fallback: Handle raw status codes (for backward compatibility or simple devices)
+        if data.len() == 1 {
+            let code = data[0] as u16;
+            if code == 0 {
+                return Ok(None);
+            } // Pending
+            return Ok(Some(TestResult {
+                status: TestStatusCode::from(code),
+                http_status: 0,
+                rssi: 0,
+                latency: 0,
+                ip: String::from("unknown"),
+            }));
+        } else if data.len() == 2 {
+            let code = u16::from_le_bytes([data[0], data[1]]);
+            if code == 0 {
+                return Ok(None);
+            } // Pending
+            return Ok(Some(TestResult {
+                status: TestStatusCode::from(code),
+                http_status: 0,
+                rssi: 0,
+                latency: 0,
+                ip: String::from("unknown"),
+            }));
+        }
+
+        // If we get here, it's neither valid JSON nor a recognized raw status
+        // Construct a helpful error message
+        let s = std::str::from_utf8(data).unwrap_or("<binary>");
+        Err(anyhow!("Invalid test result format: {}", s))
+    }
+}
+
+/// Global configuration status
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConfigStatus {
+    Ready = 0,
+    NeedsEnrollment = 1,
+    ClockSkew = 2,
+    ReplayDetected = 3,
+    Rejected = 4,
+    Revoked = 5,
+    FullyProvisioned = 6,
+}
+
+impl ConfigStatus {
+    pub fn from_u8(value: u8) -> Result<Self> {
+        match value {
+            0 => Ok(Self::Ready),
+            1 => Ok(Self::NeedsEnrollment),
+            2 => Ok(Self::ClockSkew),
+            3 => Ok(Self::ReplayDetected),
+            4 => Ok(Self::Rejected),
+            5 => Ok(Self::Revoked),
+            6 => Ok(Self::FullyProvisioned),
+            other => Err(anyhow!("Unknown config status: {}", other)),
+        }
+    }
+}
+
+/// Enrollment result status
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnrollmentResult {
+    Pending = 0,
+    Success = 1,
+    Fail = 2,
+}
+
+impl EnrollmentResult {
+    pub fn from_u8(value: u8) -> Result<Self> {
+        match value {
+            0 => Ok(Self::Pending),
+            1 => Ok(Self::Success),
+            2 => Ok(Self::Fail),
+            other => Err(anyhow!("Unknown enrollment result: {}", other)),
+        }
     }
 }
